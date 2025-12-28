@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CDAC Pre-CAT Quiz</title>
+
+<style>
+body{
+    font-family: Arial;
+    background:#f2f2f2;
+}
+.container{
+    max-width:900px;
+    margin:40px auto;
+    background:#fff;
+    padding:20px;
+    border-radius:8px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+h1,h2{text-align:center;}
+button{
+    width:100%;
+    padding:10px;
+    margin:6px 0;
+    font-size:16px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+.subject-btn{background:#007bff;color:white;}
+.option{background:#ddd;}
+.correct{background:#4CAF50 !important;color:white;}
+.wrong{background:#f44336 !important;color:white;}
+.hide{display:none;}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<!-- SUBJECTS -->
+<div id="subjectSection">
+<h1>CDAC Pre-CAT Quiz</h1>
+<h2>Select Section</h2>
+
+<button class="subject-btn" onclick="startQuiz('synonyms')">Synonyms</button>
+<button class="subject-btn" onclick="startQuiz('antonyms')">Antonyms</button>
+<button class="subject-btn" onclick="startQuiz('idioms')">Idioms & Phrases</button>
+<button class="subject-btn" onclick="startQuiz('Operating system')">Operating System</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quizSection" class="hide">
+<h2 id="question"></h2>
+<div id="options"></div>
+</div>
+
+<!-- RESULT -->
+<div id="resultSection" class="hide">
+<h2>Quiz Completed!</h2>
+<h3 id="score"></h3>
+<button onclick="location.reload()">Restart</button>
+</div>
+
+</div>
+
+<script>
+let currentQuestion=0;
+let score=0;
+let selectedQuiz=[];
+
+/* ================= QUESTION BANK ================= */
+const quizzes={
+
+/* ================= SYNONYMS ================= */
+synonyms:[
+{q:"CORPULENT",options:["Lean","Gaunt","Emaciated","Obese"],answer:3},
+{q:"BRIEF",options:["Limited","Small","Little","Short"],answer:3},
+{q:"EMBEZZLE",options:["Misappropriate","Balance","Remunerate","Clear"],answer:0},
+{q:"VENT",options:["Opening","Stodge","End","Past tense of go"],answer:0},
+{q:"AUGUST",options:["Common","Ridiculous","Dignified","Petty"],answer:2},
+{q:"CANNY",options:["Obstinate","Handsome","Clever","Stout"],answer:2},
+{q:"ALERT",options:["Energetic","Observant","Intelligent","Watchful"],answer:3},
+{q:"WARRIOR",options:["Soldier","Sailor","Pirate","Spy"],answer:0},
+{q:"DISTANT",options:["Far","Removed","Reserved","Separate"],answer:0},
+{q:"ADVERSITY",options:["Failure","Helplessness","Misfortune","Crisis"],answer:2},
+{q:"FAKE",options:["Original","Imitation","Trustworthy","Loyal"],answer:1},
+{q:"INDICT",options:["Condemn","Reprimand","Accuse","Allege"],answer:2},
+{q:"STRINGENT",options:["Dry","Strained","Rigorous","Shrill"],answer:2},
+{q:"LAMENT",options:["Complain","Comment","Condone","Console"],answer:0},
+{q:"HESITATED",options:["Stopped","Paused","Slowed","Postponed"],answer:1},
+{q:"RESCUE",options:["Command","Help","Defence","Safety"],answer:1},
+{q:"ATTEMPT",options:["Serve","Explore","Try","Explain"],answer:2},
+{q:"FORAY",options:["Maraud","Contest","Ranger","Intuition"],answer:0},
+{q:"RECKLESS",options:["Courageous","Rash","Bold","Daring"],answer:1},
+{q:"CONSEQUENCES",options:["Results","Conclusions","Difficulties","Applications"],answer:0},
+{q:"IMPROVEMENT",options:["Advancement","Betterment","Promotion","Preference"],answer:1},
+{q:"INEBRIATE",options:["Dreamy","Stupefied","Unsteady","Drunken"],answer:3},
+{q:"STERILE",options:["Barren","Arid","Childless","Dry"],answer:0},
+{q:"ABJECT",options:["Challenge","Miserable","Deny","Disobey"],answer:1},
+{q:"IRONIC",options:["Inflexible","Bitter","Good-natured","Disguisedly sarcastic"],answer:3},
+{q:"TIMID",options:["Fast","Slow","Medium","Shy"],answer:3},
+{q:"EXTRICATE",options:["Pull","Free","Tie","Complicate"],answer:1},
+{q:"NEUTRAL",options:["Unbiased","Non-aligned","Undecided","Indifferent"],answer:0},
+{q:"SHALLOW",options:["Artificial","Superficial","Foolish","Worthless"],answer:1},
+{q:"DIVERSION",options:["Amusement","Distortion","Deviation","Bylane"],answer:0},
+{q:"INSOLVENT",options:["Poor","Bankrupt","Penniless","Broke"],answer:1},
+{q:"INEXPLICABLE",options:["Confusing","Unaccountable","Chaotic","Unconnected"],answer:1},
+{q:"FEEBLE",options:["Weak","Vain","Arrogant","Sick"],answer:0},
+{q:"TRANSIENT",options:["Transparent","Fleeting","Feeble","Fanciful"],answer:1},
+{q:"BARE",options:["Uncovered","Tolerate","Clear","Neat"],answer:0},
+{q:"REPEAL",options:["Sanction","Perpetuate","Pass","Cancel"],answer:3},
+{q:"SALACITY",options:["Bliss","Depression","Indecency","Recession"],answer:2},
+{q:"ECSTATIC",options:["Animated","Bewildered","Enraptured","Illful"],answer:2},
+{q:"ADMONISH",options:["Punish","Curse","Dismiss","Reprimand"],answer:3}
+],
+
+/* ================= OPERATING SYSTEM ================= */
+"Operating system":[
+{q:"Which protocol is used to associate a logical address with a physical address?",options:["Reverse Address Resolution Protocol","Internet Control Message Protocol","Address Resolution Protocol","Internet Group Message Protocol"],answer:2},
+{q:"Routers operate on which layer of OSI model?",options:["Network Layer","Physical Layer","Session Layer","Transport Layer"],answer:0},
+{q:"How many bits does IPv4 address have?",options:["64","128","8","32"],answer:3},
+{q:"Which class provides the largest number of hosts per network?",options:["Class A","Class B","Class C","Class D"],answer:0},
+{q:"Which of the following protocols is used in E-mail?",options:["IMAP","POP3","SMTP","All of the above"],answer:3},
+{q:"Which layer is responsible for Encryption and decryption in OSI model?",options:["Session Layer","Presentation Layer","Application Layer","Transport Layer"],answer:1},
+{q:"Which is end-user layer in OSI model?",options:["Session Layer","Network Layer","Transport Layer","Application Layer"],answer:3},
+{q:"TCP and UDP protocols operate on which layer of TCP/IP?",options:["Transport Layer","Network Layer","Data Link Layer","Application Layer"],answer:0},
+{q:"Transmission modes used at Physical layer can be?",options:["Simplex","Half Duplex","Full Duplex","All of the Above"],answer:3},
+{q:"Which of the following is not a primary function of an operating system?",options:["File management","Memory management","Virus detection","Process management"],answer:2},
+{q:"Efficient sharing of resources among programs is key goal of?",options:["Operating system","Management system","Processing system","Functional systems"],answer:0},
+{q:"An operating system is known to be a layer of?",options:["Hardware","Software","Processes","Units"],answer:1},
+{q:"During machine boot process, checking peripheral connectivity is called?",options:["BIOS","POST","Authentication","None"],answer:1},
+{q:"Which operating system allows multiple users simultaneously?",options:["Batch OS","RTOS","Time-Sharing OS","Single User OS"],answer:2},
+{q:"Multiprocessor systems provide better performance by?",options:["Short response & throughput","Short throughput","High access time","Short response & high throughput"],answer:3},
+{q:"Convoy effect occurs in which scheduling algorithm?",options:["Priority","SRTF","SJF","None"],answer:3},
+{q:"Which is not a CPU scheduling performance criterion?",options:["Waiting Time","Response Time","Turnaround Time","I/O Time"],answer:3},
+{q:"Which is a kernel data structure?",options:["PCB","Ready Queue","Job Queue","All of the above"],answer:3},
+{q:"What does Resource Allocation Graph represent?",options:["Data flow","Process-resource relationship","Memory usage","Execution order"],answer:1},
+{q:"Deadlock means?",options:["Processes waiting indefinitely","Unexpected termination","All processes running","Suspended processes"],answer:0},
+{q:"Which IPC mechanism is used across systems?",options:["Pipe","Message Queue","Shared Memory","Socket"],answer:3},
+{q:"Terminated process to recover deadlock is called?",options:["Terminated Process","Target Process","Victim Process","All"],answer:2},
+{q:"What does P operation do in semaphore?",options:["Increment","Decrement","Zero","Check"],answer:1},
+{q:"Most efficient memory allocation method?",options:["Best Fit","First Fit","Worst Fit","None"],answer:0},
+{q:"Purpose of page table?",options:["File storage","Virtual to physical address translation","I/O handling","Process organization"],answer:1},
+{q:"Fragmentation means?",options:["Combine blocks","Varying allocation","Fixed pages","Scattered free memory"],answer:3},
+{q:"Which page replacement replaces least recently used page?",options:["LRU","FIFO","Optimal","MFU"],answer:0},
+{q:"Common cause of thrashing?",options:["Too many processes","Low CPU","Insufficient RAM","Poor network"],answer:2},
+{q:"Filesystem metadata stored in?",options:["MFT","Data Block","Boot Block","Volume Control Block"],answer:3},
+{q:"File storage and organization responsibility?",options:["Process","File","Integration","Memory"],answer:1},
+{q:"File information stored in?",options:["File Table","File Control Block","Filesystem Table","All"],answer:1},
+{q:"Sequential file access best allocation?",options:["Contiguous","Linked","Indexed","Bitmap"],answer:0},
+{q:"UNIX filesystem?",options:["FAT","NTFS","exFAT","UFS"],answer:3},
+{q:"CPU interrupt handling?",options:["Ignore","Save state & ISR","Shutdown","Restart"],answer:1},
+{q:"Interrupt vector points to?",options:["Temporary storage","ISR address","Stack","Multiple interrupts"],answer:1},
+{q:"Full form of USB?",options:["Universal Serial By-pass","Universal System Bus","Universal Serial Bus","United Serial Bus"],answer:2},
+{q:"EEPROM stands for?",options:["Electrically Programmable ROM","Erasable Programmable ROM","Electrically Erasable Programmable ROM","Erasable Programmable RAM"],answer:2},
+{q:"Program that copies itself across internet?",options:["Virus","Worm","Program Virus","Trojan"],answer:1},
+{q:"Computer is a ____",options:["Hardware","Machine","Digital device","All"],answer:3},
+{q:"Which is not hardware?",options:["Processor","Keyboard","Device Driver","Magnetic Disk"],answer:2},
+{q:"An OS is?",options:["System software","Resource manager","Resource allocator","All"],answer:3},
+{q:"Which converts high level code to low level?",options:["Assembler","Compiler","Preprocessor","Linker"],answer:1},
+{q:"Output of linker?",options:["Object code","Executable code","Intermediate code","Assembly"],answer:1},
+{q:"GUI program in Windows?",options:["cmd.exe","explorer.exe","command.com","All"],answer:1},
+{q:"Executable file format in Linux?",options:["ELF","EFL","PE","None"],answer:0},
+{q:"Magic number stored in?",options:["bss","code","primary header","symbol table"],answer:2},
+{q:"Open source OS?",options:["Linux","Windows","UNIX","Mac"],answer:0},
+{q:"System call to create process in UNIX?",options:["CreateProcess","fork","Both","None"],answer:1},
+{q:"System call that never fails?",options:["open","fork","getpid","All"],answer:2},
+{q:"Section not part of process?",options:["bss","rodata","code","symbol table"],answer:3},
+{q:"User mode bit value?",options:["0","1","-1","None"],answer:1},
+{q:"CPU executes threads concurrently?",options:["One thread","Multiple threads same process","Multiple threads different processes","All"],answer:2},
+{q:"Process waiting for CPU is in?",options:["Waiting","New","Ready","Running"],answer:2},
+{q:"Preemptive scheduling occurs when?",options:["Running→Terminated","Running→Waiting","Waiting→Ready","All"],answer:2},
+{q:"Dispatcher does?",options:["Load program","Handle interrupt","Restore execution context","Schedule job"],answer:2},
+{q:"Smallest execution unit?",options:["Process","Thread","Program","Job"],answer:1},
+{q:"Time sharing system is?",options:["Multiprogramming","Multitasking","Time sharing","Both multitasking & time sharing"],answer:3},
+{q:"Non-preemptive CPU scheduling?",options:["SJF","FCFS","Priority","All"],answer:1},
+{q:"CPU scheduling ensuring minimum waiting time?",options:["FCFS","SJF","Priority","RR"],answer:1},
+{q:"CPU scheduling leads to starvation?",options:["FCFS","SJF","RR","None"],answer:1},
+{q:"Semaphore for multiple resource access?",options:["Binary","Mutex","Counting","All"],answer:2},
+{q:"Critical section solved using?",options:["Binary semaphore","Mutex","Counting semaphore","Both A & B"],answer:3},
+{q:"Forceful termination signal?",options:["SIGTERM","SIGEND","SIGSTOP","SIGKILL"],answer:3},
+{q:"MMU converts?",options:["Logical to physical","Physical to logical","Virtual to virtual","None"],answer:0}
+],
+
+/* ================= ANTONYMS ================= */
+antonyms:[
+{q:"ENORMOUS",options:["Soft","Average","Tiny","Weak"],answer:2},
+{q:"COMMISSIONED",options:["Started","Closed","Finished","Terminated"],answer:3},
+{q:"ARTIFICIAL",options:["Red","Natural","Truthful","Solid"],answer:1},
+{q:"EXODUS",options:["Influx","Home-coming","Return","Restoration"],answer:0},
+{q:"RELINQUISH",options:["Abdicate","Renounce","Possess","Deny"],answer:2},
+{q:"EXPAND",options:["Convert","Condense","Congest","Conclude"],answer:1},
+{q:"MORTAL",options:["Divine","Immortal","Spiritual","Eternal"],answer:1},
+{q:"QUIESCENT",options:["Active","Dormant","Weak","Unconcerned"],answer:0},
+{q:"OBEYING",options:["Ordering","Following","Refusing","Contradicting"],answer:2},
+{q:"FRAUDULENT",options:["Candid","Direct","Forthright","Genuine"],answer:3},
+{q:"BELITTLE",options:["Criticize","Flatter","Exaggerate","Adore"],answer:1},
+{q:"BUSY",options:["Occupied","Engrossed","Relaxed","Engaged"],answer:2},
+{q:"FRESH",options:["Faulty","Sluggish","Disgraceful","Stale"],answer:3},
+{q:"CULPABLE",options:["Defendable","Blameless","Careless","Irresponsible"],answer:1},
+{q:"EVASIVE",options:["Free","Honest","Liberal","Frank"],answer:1}
+],
+
+/* ================= IDIOMS ================= */
+idioms:[
+{q:"To make a clean breast of",options:["To gain prominence","To praise oneself","To confess without reserve","To destroy before it blooms"],answer:2},
+{q:"To keep one's temper",options:["To become hungry","To be in good mood","To preserve one's energy","To be aloof from"],answer:1},
+{q:"To catch a tartar",options:["To trap wanted criminal","To catch a dangerous person","To meet with disaster","To deal with a person who is more than one's match"],answer:3},
+{q:"To drive home",options:["To find one's roots","To return to rest","Back to original position","To emphasise"],answer:3},
+{q:"To have an axe to grind",options:["A private end to serve","To fail to arouse interest","To have no result","To work for both sides"],answer:0},
+{q:"To cry wolf",options:["To listen eagerly","To give false alarm","To turn pale","To keep off starvation"],answer:1},
+{q:"To end in smoke",options:["To make understand","To ruin oneself","To excite applause","To overcome someone"],answer:1},
+{q:"To be above board",options:["Good height","Honest in business","No debts","To try to be beautiful"],answer:1},
+{q:"To put one's hand to plough",options:["Take up farming","Take a difficult task","Get entangled","Technical interest"],answer:1},
+{q:"To pick holes",options:["Find quarrel","Destroy","Criticise","Cut some part"],answer:2},
+{q:"To leave someone in the lurch",options:["Compromise","Annoy","Put at ease","Desert in difficulty"],answer:3},
+{q:"To play second fiddle",options:["Be happy","Reduce senior importance","Support another","Back seat driving"],answer:2},
+{q:"To beg the question",options:["Refer","Take for granted","Raise objections","Be discussed"],answer:1},
+{q:"A black sheep",options:["Unlucky","Lucky","Ugly","Disreputable member"],answer:3},
+{q:"A man of straw",options:["No substance","Active","Worthy","Unreasonable"],answer:0},
+{q:"To smell a rat",options:["Plague sign","Bad smell","Suspect foul play","Bad mood"],answer:2},
+{q:"To hit the nail on the head",options:["Right thing","Destroy reputation","Announce views","Teach lesson"],answer:0},
+{q:"To set one's face against",options:["Oppose strongly","Judge by appearance","Out of difficulty","Look steadily"],answer:0}
+]
+};
+
+/* ================= QUIZ LOGIC ================= */
+function startQuiz(subject){
+selectedQuiz=quizzes[subject];
+currentQuestion=0;
+score=0;
+document.getElementById("subjectSection").classList.add("hide");
+document.getElementById("quizSection").classList.remove("hide");
+loadQuestion();
+}
+
+function loadQuestion(){
+if(currentQuestion>=selectedQuiz.length){showResult();return;}
+const q=selectedQuiz[currentQuestion];
+document.getElementById("question").innerText=(currentQuestion+1)+". "+q.q;
+const o=document.getElementById("options");
+o.innerHTML="";
+q.options.forEach((op,i)=>{
+let b=document.createElement("button");
+b.innerText=op;
+b.className="option";
+b.onclick=()=>checkAnswer(b,i);
+o.appendChild(b);
+});
+}
+
+function checkAnswer(btn,i){
+let correct=selectedQuiz[currentQuestion].answer;
+let buttons=document.querySelectorAll(".option");
+buttons.forEach(b=>b.disabled=true);
+if(i===correct){btn.classList.add("correct");score++;}
+else{btn.classList.add("wrong");buttons[correct].classList.add("correct");}
+setTimeout(()=>{currentQuestion++;loadQuestion();},900);
+}
+
+function showResult(){
+document.getElementById("quizSection").classList.add("hide");
+document.getElementById("resultSection").classList.remove("hide");
+document.getElementById("score").innerText=`Score: ${score} / ${selectedQuiz.length}`;
+}
+</script>
+
+</body>
+</html>
